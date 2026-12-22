@@ -25,13 +25,12 @@ public class FusionItemWeights {
 
     public enum Rareness {
         COMMON,
-        UNCOMMON,
         RARE,
         EPIC,
         LEGENDARY
     }
 
-    public static final int[] RARENESS_ODDS = { 10, 5, 0, -5, -10 };
+    public static final int[] RARENESS_ODDS = { 20, 10, 5, -5, -10 };
 
     public static final int TABLE_SIZE = 100;
     public static final int OVERFLOW_RANGE = 200;
@@ -72,13 +71,14 @@ public class FusionItemWeights {
     private static void loadRelicRareness() {
         RELIC_RARENESS.clear();
 
-        RELIC_RARENESS.put(ModItems.ancientTotem.get(), Rareness.UNCOMMON);
+        RELIC_RARENESS.put(ModItems.ancientTotem.get(), Rareness.COMMON);
 
         RELIC_RARENESS.put(ModItems.encasedBone.get(), Rareness.RARE);
         RELIC_RARENESS.put(ModItems.overgrownBone.get(), Rareness.RARE);
         RELIC_RARENESS.put(ModItems.spiritedBone.get(), Rareness.EPIC);
         RELIC_RARENESS.put(ModItems.toxicBone.get(), Rareness.RARE);
         RELIC_RARENESS.put(ModItems.enderBone.get(), Rareness.EPIC);
+        RELIC_RARENESS.put(ModItems.fossilizedBone.get(), Rareness.RARE);
 
         RELIC_RARENESS.put(ModItems.earthCrystal.get(), Rareness.EPIC);
         RELIC_RARENESS.put(ModItems.blessedCrystal.get(), Rareness.EPIC);

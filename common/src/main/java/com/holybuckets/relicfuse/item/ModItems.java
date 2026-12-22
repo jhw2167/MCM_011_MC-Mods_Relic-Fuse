@@ -50,6 +50,7 @@ public class ModItems {
     public static DeferredItem spiritedBoneItem;
     public static DeferredItem toxicBoneItem;
     public static DeferredItem enderBoneItem;
+    public static DeferredItem fossilizedBoneItem;
 
     public static DeferredItem archeologyAxeItem;
     public static DeferredItem archeologyHoeItem;
@@ -82,6 +83,7 @@ public class ModItems {
     public static DeferredObject<Item> spiritedBone;
     public static DeferredObject<Item> toxicBone;
     public static DeferredObject<Item> enderBone;
+    public static DeferredObject<Item> fossilizedBone;
 
     public static DeferredObject<Item> archeologyAxe;
     public static DeferredObject<Item> archeologyHoe;
@@ -150,6 +152,9 @@ public class ModItems {
 
         enderBoneItem = items.register("ender_bone", BoneItem::new).asDeferredItem();
         enderBone = track(enderBoneItem);
+
+        fossilizedBoneItem = items.register("fossilized_bone", BoneItem::new).asDeferredItem();
+        fossilizedBone = track(fossilizedBoneItem);
 
         archeologyAxeItem = items.register("archeology_axe", FusedAxeItem::new, props -> props.axe(ToolMaterial.IRON, 6f, -3.1f)).asDeferredItem();
         archeologyAxe = track(archeologyAxeItem);

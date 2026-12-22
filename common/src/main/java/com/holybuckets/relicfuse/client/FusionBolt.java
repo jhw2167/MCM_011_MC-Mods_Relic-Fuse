@@ -39,7 +39,7 @@ import static com.holybuckets.foundation.HBUtil.*;
 public class FusionBolt {
 
     public static int DEFAULT_COLOR = 0xE6E6FF;
-    public static int DEFAULT_LIFE_TICKS = 60;
+    public static int DEFAULT_LIFE_TICKS = 20;
 
     public static float VANILLA_HEIGHT = 128.0f;
     public static float SPREAD = 0.22f;
@@ -53,7 +53,7 @@ public class FusionBolt {
     public static double CENTER_FACTOR = 0.5;
 
     public static boolean isIgnored(Entity entity) {
-        return entity != null;
+        return false;
     }
 
     private static final List<Bolt> ACTIVE = new ArrayList<>();

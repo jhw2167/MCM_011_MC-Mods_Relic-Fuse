@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import struct
 
 NAMESPACE = "hbs_relicfuse"
 
@@ -39,6 +40,12 @@ TOOL_ALIASES = {
 }
 
 STRUCT_PATTERN = re.compile(r"^(?P<tool>.+)_struct_(?P<kind>bone|crystal|powder)$")
+
+# Must stay in step with LAYER_PARENTS in gen_build_script.py. An overlay inherits the base model's
+# parent so it picks up the same display transforms; with minecraft:item/generated the held spear
+# overlay renders flat while the spear itself is rotated into the hand pose.
+LAYER_PARENTS = {"spear_in_hand": "minecraft:item/spear_in_hand"}
+DEFAULT_LAYER_PARENT = "minecraft:item/generated"
 
 
 def die(message):
@@ -57,8 +64,8 @@ def write_json(path, document):
         handle.write("\n")
 
 
-def layer_model(name):
-    return {"parent": "minecraft:item/generated",
+def layer_model(name, tool):
+    return {"parent": LAYER_PARENTS.get(tool, DEFAULT_LAYER_PARENT),
             "textures": {"layer0": f"{NAMESPACE}:item/overlay/{name}"}}
 
 
@@ -86,6 +93,38 @@ def tool_of(case_model):
         if match:
             return match.group("tool")
     return None
+
+
+def png_size(path):
+    """Width and height straight out of the IHDR chunk, so Pillow is not needed here."""
+    with open(path, "rb") as handle:
+        head = handle.read(24)
+    if len(head) < 24 or head[12:16] != b"IHDR":
+        return None
+    return struct.unpack(">II", head[16:24])
+
+
+def copy_art(art, dest_png):
+    """Copies the sprite and its animation metadata; returns True when the sprite is animated."""
+    shutil.copyfile(art, dest_png)
+
+    meta = art + ".mcmeta"
+    if os.path.exists(meta):
+        shutil.copyfile(meta, dest_png + ".mcmeta")
+        return True
+
+    if os.path.exists(dest_png + ".mcmeta"):
+        os.remove(dest_png + ".mcmeta")
+    return False
+
+
+def looks_animated(art):
+    """A vertical strip of square frames, which needs a .mcmeta to render as an animation."""
+    size = png_size(art)
+    if size is None:
+        return False
+    width, height = size
+    return height > width and height % width == 0
 
 
 def find_art(art_dir, modifier, tool):
@@ -146,6 +185,8 @@ def main():
     rewritten = 0
     skipped_no_art = set()
     copied = set()
+    animated = set()
+    missing_meta = set()
 
     for path in item_files:
         document = read_json(path)
@@ -167,11 +208,17 @@ def main():
 
                 overlay_name = f"{args.modifier}_{tool}"
 
-                if overlay_name not in copied and not args.dry_run:
-                    os.makedirs(tex_dir, exist_ok=True)
-                    shutil.copyfile(art, os.path.join(tex_dir, f"{overlay_name}.png"))
-                    write_json(os.path.join(model_dir, f"{overlay_name}.json"),
-                               layer_model(overlay_name))
+                if overlay_name not in copied:
+                    if looks_animated(art) and not os.path.exists(art + ".mcmeta"):
+                        missing_meta.add(os.path.basename(art))
+                    elif os.path.exists(art + ".mcmeta"):
+                        animated.add(overlay_name)
+
+                    if not args.dry_run:
+                        os.makedirs(tex_dir, exist_ok=True)
+                        copy_art(art, os.path.join(tex_dir, f"{overlay_name}.png"))
+                        write_json(os.path.join(model_dir, f"{overlay_name}.json"),
+                                   layer_model(overlay_name, tool))
                 copied.add(overlay_name)
 
                 dropped = rewrite_case(case, args.modifier, tool, overlay_name)
@@ -187,6 +234,10 @@ def main():
     print(f"{'would rewrite' if args.dry_run else 'rewrote'} {rewritten} cases "
           f"for {modifier_id} across {len(item_files)} item definitions")
     print(f"custom overlays used: {len(copied)}  {sorted(copied)}")
+    if animated:
+        print(f"animated (.mcmeta copied): {len(animated)}  {sorted(animated)}")
+    if missing_meta:
+        print(f"WARNING vertical strip with no .mcmeta, will render squashed: {sorted(missing_meta)}")
     if skipped_no_art:
         print(f"no art, left programmatic: {sorted(skipped_no_art)}")
     if rewritten == 0:

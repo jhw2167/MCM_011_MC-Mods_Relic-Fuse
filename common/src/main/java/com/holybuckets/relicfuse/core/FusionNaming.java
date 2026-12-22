@@ -79,7 +79,7 @@ public class FusionNaming {
     }
 
     /**
-     * Sourced from en_us as item.hbs_relicfuse.fusion.&lt;modifier_path&gt;.&lt;tool_type&gt;
+     * Sourced from en_us as item.hbs_relicfuse.fusion...
      */
     public static Component buildLore(ItemStack modifier, ItemStack tool) {
         String toolType = toolType(tool);

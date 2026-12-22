@@ -119,20 +119,12 @@ public class FusionManager {
     }
 
 
-    /**
-     * A brush holding the correct ingot skips the normal tool validation, so an already fused brush
-     * can still be raised a tier.
-     */
     private static boolean canFuse(Player p, ItemStack tool, ItemStack fusable) {
         if(tool.getItem() instanceof BrushItem && FusionBrushTiers.hasTier(fusable.getItem()))
             return true;
         return isFusableTool(p, tool) && isFusableItem(p, fusable);
     }
 
-    /**
-     * Single definition of what the fuser accepts, so the hint path and the silent path cannot
-     * disagree and strand a tool mid fusion.
-     */
     public static boolean acceptsFusion(ItemStack tool) {
         if (tool == null || tool.isEmpty()) return false;
         if (tool.has(DataComponents.TOOL)) return true;

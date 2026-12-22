@@ -227,3 +227,7 @@ needs to pass serverPlayer if integrated server
             Fast3DArray cube = ShapeUtil.getCube(x,y,z);
 
 the last arg is actually being used as the height
+
+- onPlayerConnected needs to init general config in event registrar in 
+
+- in SimpleStringMessage, null player throws error in

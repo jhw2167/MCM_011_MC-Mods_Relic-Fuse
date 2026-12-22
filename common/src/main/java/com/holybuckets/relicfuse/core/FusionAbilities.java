@@ -332,6 +332,7 @@ public class FusionAbilities {
             int xp = HARVEST_XP_MIN + RANDOM.nextInt(HARVEST_XP_VARIANCE);
             level.addFreshEntity(new ExperienceOrb(level,
                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, xp));
+            FusionStats.onToolUse(player, tool, FusionStats.TOOL_USE.SPECIAL_1);
         }
 
         /** Replant rather than break, so the farmland stays worked and the seed is not consumed. */
@@ -452,8 +453,8 @@ public class FusionAbilities {
     public static class ElectricCrystal {
 
         private static final float CHARGE_THRESHOLD = 0.9F;
-        private static final double CHAIN_RADIUS = 10.0;
-        private static final int MAX_CHAIN_TARGETS = 8;
+        private static final double CHAIN_RADIUS = 6.0;
+        private static final int MAX_CHAIN_TARGETS = 4;
         private static final float CHAIN_DAMAGE = 4.0F;
         private static final int MAX_VEIN_BLOCKS = 8;
 
@@ -567,7 +568,7 @@ public class FusionAbilities {
 
             Block target = state.getBlock();
             Set<BlockPos> mined = flood(level, List.of(pos), s -> s.is(target),
-                MAX_VEIN_BLOCKS, DIAGONAL_NEIGHBOURS, 0.0F);
+                MAX_VEIN_BLOCKS, Direction.values(), 0.0F);
 
             CHAINED_BLOCKS.computeIfAbsent(level, k -> new ArrayDeque<>()).addAll(mined);
         }
@@ -580,7 +581,7 @@ public class FusionAbilities {
             msg.addProperty("to", to.getId());
             msg.addProperty("level", HBUtil.LevelUtil.toLevelIdAgnostic(level));
 
-            SimpleStringMessage.createAndFire(STRIKE_MSG_ID, msg.toString());
+            SimpleStringMessage.createAndFireToAll(STRIKE_MSG_ID, msg.toString());
         }
 
         //overload the above for blockPosition
@@ -591,7 +592,7 @@ public class FusionAbilities {
             msg.addProperty("to", HBUtil.BlockUtil.positionToString(to) );
             msg.addProperty("level", HBUtil.LevelUtil.toLevelIdAgnostic(level));
 
-            SimpleStringMessage.createAndFire(BREAK_MSG_ID, msg.toString());
+            SimpleStringMessage.createAndFireToAll(BREAK_MSG_ID, msg.toString());
         }
 
         /**
@@ -623,11 +624,12 @@ public class FusionAbilities {
                 Entity popped = CHAINED_MOBS.get(level).poll();
                 Entity peeked = CHAINED_MOBS.get(level).peek();
                 if(popped==null || peeked==null) return;
+                if(!popped.isAlive() || !peeked.isAlive()) return;
 
                 //if distance exceeds CHAIN_RADIUS, return
+                if(popped.distanceToSqr(peeked) > CHAIN_RADIUS*CHAIN_RADIUS) return;
                 strike(level,  popped, peeked);
                 peeked.hurtServer(level, level.damageSources().lightningBolt(), CHAIN_DAMAGE);
-
             }
 
             if( CHAINED_BLOCKS.getOrDefault(level, EMPTY_QUEUE).isEmpty() ) return;
@@ -870,10 +872,13 @@ public class FusionAbilities {
             ServerLevel level = player.level();
             if (isHoe(tool)) {
                 fertilize(level, pos);
+                FusionStats.onToolUse(player, tool, FusionStats.TOOL_USE.SPECIAL_1);
             } else if (isPickaxe(tool)) {
                 creep(level, pos, OvergrownBone::isStoneLike);
+                FusionStats.onToolUse(player, tool, FusionStats.TOOL_USE.SPECIAL_2);
             } else if (isAxe(tool)) {
                 creep(level, pos, OvergrownBone::isWoodLike);
+                FusionStats.onToolUse(player, tool, FusionStats.TOOL_USE.SPECIAL_2);
             }
         }
 

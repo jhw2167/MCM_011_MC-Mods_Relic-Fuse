@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/spear_in_hand",
+  "textures": {
+    "layer0": "hbs_relicfuse:item/overlay/toxic_bone_spear_in_hand"
+  }
+}

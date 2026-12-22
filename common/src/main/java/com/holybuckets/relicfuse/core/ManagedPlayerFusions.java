@@ -23,7 +23,6 @@ import com.holybuckets.foundation.player.ManagedPlayer;
 import com.holybuckets.foundation.util.DeferredObject;
 import com.holybuckets.relicfuse.effect.ModEffects;
 import com.holybuckets.relicfuse.item.ModItems;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +53,7 @@ public class ManagedPlayerFusions implements IManagedPlayer {
     private String id;
     private Player player;
     private ManagedPlayer parent;
-    private static LocalPlayer localPlayer;
+    private static Player localPlayer;
     public static ManagedPlayerFusions localFusions;
 
     static final Map<String, ManagedPlayerFusions> PLAYER_FUSIONS = new ConcurrentHashMap<>();
@@ -67,8 +66,8 @@ public class ManagedPlayerFusions implements IManagedPlayer {
     }
 
     private static String getId(Player player) {
-        if(player instanceof LocalPlayer lp && CONFIG.isIntegrated())
-            player = HBUtil.PlayerUtil.getServerPlayer(lp);
+        if(!(player instanceof ServerPlayer) && CONFIG.isIntegrated())
+            player = HBUtil.PlayerUtil.getServerPlayer(player);
         return HBUtil.PlayerUtil.getId(player);
     }
 
@@ -111,7 +110,7 @@ public class ManagedPlayerFusions implements IManagedPlayer {
         }
         else    //clientPlayer client side only
         {
-            localPlayer = (LocalPlayer) player;
+            localPlayer = player;
             if(!CONFIG.isServerSide())
                 localFusions = this;
         }
@@ -256,6 +255,7 @@ public class ManagedPlayerFusions implements IManagedPlayer {
         if (h == null) return;
         ServerPlayer sp = server(event.getPlayer());
         h.weaponOnHurt.run(sp, tool(sp), event.getTarget());
+        FusionStats.onToolUse(sp, tool(sp), FusionStats.TOOL_USE.HIT);
     }
 
     /**
@@ -278,6 +278,7 @@ public class ManagedPlayerFusions implements IManagedPlayer {
         Hooks h = hooks(killer);
         if (h == null) return;
         h.swordOnDeath.run(killer, tool(killer), event.getDamageSource(), victim);
+        FusionStats.onToolUse(killer, tool(killer), FusionStats.TOOL_USE.KILL);
     }
 
     private static void onPlayerDamage(LivingDamageEvent event) {
@@ -332,6 +333,7 @@ public class ManagedPlayerFusions implements IManagedPlayer {
         if (h == null) return;
         ServerPlayer sp = server(event.getPlayer());
         h.toolOnBreakBlock.run(sp, tool(sp), event.getPos(), event.getState());
+        FusionStats.onToolUse(sp, tool(sp), FusionStats.TOOL_USE.BLOCK_BREAK);
     }
 
     private static void onDigSpeed(DigSpeedEvent event) {
@@ -348,6 +350,7 @@ public class ManagedPlayerFusions implements IManagedPlayer {
         if (h == null) return;
         ServerPlayer sp = server(event.getPlayer());
         h.toolOnUseBlock.run(sp, tool(sp), event.getHitResult().getBlockPos());
+        FusionStats.onToolUse(sp, tool(sp), FusionStats.TOOL_USE.BLOCK_USED);
     }
 
 
@@ -535,6 +538,10 @@ public class ManagedPlayerFusions implements IManagedPlayer {
             .toolOnMineBlock(FusionAbilities.ToxicBone::toolOnMineBlock));
 
         route(ModItems.enderBone, Hooks.of());
+
+        // No hooks; the enchant is applied at fuse time and the cost is charged by the dispatchers,
+        // but a route must exist or hooks() returns null and they never run.
+        route(ModItems.fossilizedBone, Hooks.of());
 
         return ROUTES;
     }

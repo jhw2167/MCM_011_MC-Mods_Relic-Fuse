@@ -81,57 +81,7 @@
             },
             {
               "type": "minecraft:model",
-              "model": "hbs_relicfuse:item/overlay/spear_struct_crystal"
-            },
-            {
-              "type": "minecraft:model",
-              "model": "hbs_relicfuse:item/overlay/spear_tint_crystal_0",
-              "tints": [
-                {
-                  "type": "minecraft:constant",
-                  "value": 31512
-                }
-              ]
-            },
-            {
-              "type": "minecraft:model",
-              "model": "hbs_relicfuse:item/overlay/spear_tint_crystal_1",
-              "tints": [
-                {
-                  "type": "minecraft:constant",
-                  "value": 38185
-                }
-              ]
-            },
-            {
-              "type": "minecraft:model",
-              "model": "hbs_relicfuse:item/overlay/spear_tint_crystal_2",
-              "tints": [
-                {
-                  "type": "minecraft:constant",
-                  "value": 1564002
-                }
-              ]
-            },
-            {
-              "type": "minecraft:model",
-              "model": "hbs_relicfuse:item/overlay/spear_tint_crystal_3",
-              "tints": [
-                {
-                  "type": "minecraft:constant",
-                  "value": 15391620
-                }
-              ]
-            },
-            {
-              "type": "minecraft:model",
-              "model": "hbs_relicfuse:item/overlay/spear_tint_crystal_4",
-              "tints": [
-                {
-                  "type": "minecraft:constant",
-                  "value": 16314021
-                }
-              ]
+              "model": "hbs_relicfuse:item/overlay/blessed_crystal_spear"
             }
           ]
         }
