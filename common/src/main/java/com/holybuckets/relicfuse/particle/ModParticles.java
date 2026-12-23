@@ -1,15 +1,18 @@
 package com.holybuckets.relicfuse.particle;
 
-import net.blay09.mods.balm.core.particles.BalmParticleTypeRegistrar;
-import net.minecraft.core.Holder;
+import com.holybuckets.foundation.HBUtil;
+import com.holybuckets.relicfuse.Constants;
+import net.blay09.mods.balm.api.particle.BalmParticles;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.ResourceLocation;
 
 public class ModParticles {
 
-    public static Holder<SimpleParticleType> ancientPower;
+    public static ResourceLocation ancientPowerId = HBUtil.LOC(Constants.MOD_ID, "ancient_power");
+    public static SimpleParticleType ancientPower;
 
-    public static void initialize(BalmParticleTypeRegistrar particleTypes) {
-        ancientPower = particleTypes.register("ancient_power", false).asHolder();
+    public static void initialize(BalmParticles particles) {
+        particles.registerParticle(rl -> ancientPower = particles.createSimple(false), ancientPowerId);
     }
 
 }

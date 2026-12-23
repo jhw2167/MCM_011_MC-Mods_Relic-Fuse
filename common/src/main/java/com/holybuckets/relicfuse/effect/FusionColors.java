@@ -1,11 +1,12 @@
 package com.holybuckets.relicfuse.effect;
 
 import com.holybuckets.foundation.event.EventRegistrar;
-import com.holybuckets.foundation.event.balm.server.ServerStartingEvent;
+import net.blay09.mods.balm.api.event.server.ServerStartingEvent;
 import com.holybuckets.relicfuse.item.ModItems;
-import com.holybuckets.foundation.util.DeferredObject;
+import net.blay09.mods.balm.api.DeferredObject;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -63,7 +64,11 @@ public class FusionColors {
     private static void put(DeferredObject<Item> item, int rgb) {
         if (item == null || item.get() == null) return;
         COLORS.put(item.get(), rgb);
-        DUST.put(item.get(), new DustParticleOptions(rgb, DUST_SCALE));
+        DUST.put(item.get(), dust(rgb, DUST_SCALE));
+    }
+
+    public static DustParticleOptions dust(int rgb, float scale) {
+        return new DustParticleOptions(Vec3.fromRGB24(rgb).toVector3f(), scale);
     }
 
     public static Integer getColor(Item modifier) {

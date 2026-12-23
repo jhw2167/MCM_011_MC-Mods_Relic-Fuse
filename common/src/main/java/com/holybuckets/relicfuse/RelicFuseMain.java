@@ -2,13 +2,9 @@ package com.holybuckets.relicfuse;
 
 
 import com.holybuckets.foundation.event.EventRegistrar;
-import com.holybuckets.foundation.event.balm.server.ServerStartingEvent;
-import com.holybuckets.relicfuse.command.CommandList;
+import net.blay09.mods.balm.api.event.server.ServerStartingEvent;
 import com.holybuckets.relicfuse.config.TemplateConfig;
 import com.holybuckets.relicfuse.effect.FusionColors;
-import com.holybuckets.relicfuse.effect.FusionGlow;
-import com.holybuckets.relicfuse.core.FusionManager;
-import com.holybuckets.relicfuse.core.ManagedPlayerFusions;
 
 /**
  * Main instance of the mod, initialize this class statically via commonClass
@@ -31,11 +27,7 @@ public class RelicFuseMain {
     {
         EventRegistrar registrar = EventRegistrar.getInstance();
         registrar.registerOnBeforeServerStarted(this::onServerStarting);
-        FusionManager.init(registrar);
-        CommandList.init(registrar);
-        ManagedPlayerFusions.init(registrar);
         FusionColors.init(registrar);
-        FusionGlow.init(registrar);
     }
 
     private void onServerStarting(ServerStartingEvent e) {

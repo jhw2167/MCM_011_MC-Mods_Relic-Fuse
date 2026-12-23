@@ -1,37 +1,32 @@
 package com.holybuckets.relicfuse.component;
 
+import com.holybuckets.foundation.HBUtil;
+import com.holybuckets.foundation.datacomponent.ItemDataComponent;
 import com.holybuckets.relicfuse.Constants;
 import com.mojang.serialization.Codec;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 
-/**
- * Component dataType used to set Fused data on the weapon or item
- */
 public class FusionComponent {
 
-    public static final Identifier LOC = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "fusion");
+    public static final ResourceLocation LOC = HBUtil.LOC(Constants.MOD_ID, "fusion");
 
-    public static final Codec<FusionComponent> CODEC = Identifier.CODEC
+    public static final Codec<FusionComponent> CODEC = ResourceLocation.CODEC
         .xmap(FusionComponent::new, c -> c.modifierId);
 
-    public static final DataComponentType<FusionComponent> TYPE = DataComponentType
-        .<FusionComponent>builder()
-        .persistent(CODEC)
-        .build();
+    public static final ItemDataComponent<FusionComponent> TYPE = ItemDataComponent.of(LOC, CODEC);
 
-    private final Identifier modifierId;
+    private final ResourceLocation modifierId;
 
-    public FusionComponent(Identifier modifierId) {
+    public FusionComponent(ResourceLocation modifierId) {
         this.modifierId = modifierId;
     }
 
-    public Identifier getModifierId() {
+    public ResourceLocation getModifierId() {
         return modifierId;
     }
 
@@ -41,15 +36,16 @@ public class FusionComponent {
     }
 
     public static void apply(ItemStack tool, Item modifier) {
-        tool.set(TYPE, new FusionComponent(BuiltInRegistries.ITEM.getKey(modifier)));
+        TYPE.set(tool, new FusionComponent(BuiltInRegistries.ITEM.getKey(modifier)));
     }
 
     public static boolean isFused(ItemStack stack) {
-        return stack.has(TYPE);
+        return TYPE.has(stack);
     }
 
+    @Nullable
     public static Item getModifier(ItemStack stack) {
-        FusionComponent component = stack.get(TYPE);
+        FusionComponent component = TYPE.get(stack);
         return component == null ? null : component.getModifier();
     }
 
@@ -65,9 +61,4 @@ public class FusionComponent {
         return modifierId.hashCode();
     }
 
-    @Nullable
-    public Item getModifierOrNull() {
-        if(modifierId == null) return null;
-        return getModifier();
-    }
 }

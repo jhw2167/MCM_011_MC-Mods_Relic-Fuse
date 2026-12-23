@@ -1,12 +1,12 @@
 package com.holybuckets.relicfuse.effect;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,6 +33,7 @@ public class ToxicEffect {
     public static double BASE_HEIGHT = 1.0;
     public static double WITCH_LIFT = 0.30;
     public static double WITCH_LIFT_HIGH = 0.50;
+    public static double TINT_LIFT = 0.40;
 
     public static double BUBBLE_SPEED = 0.10;
     public static double WITCH_SPEED = 0.05;
@@ -42,7 +43,6 @@ public class ToxicEffect {
     public static int MAX_AGE = 400;
 
     private static ParticleOptions MIASMA_DUST;
-    private static ParticleOptions MIASMA_TINT;
 
     private static final Map<ServerLevel, Map<BlockPos, Integer>> AGES = new HashMap<>();
 
@@ -99,8 +99,7 @@ public class ToxicEffect {
         }
 
         if (random.nextDouble() < TINT_CHANCE) {
-            level.sendParticles(miasmaTint(),
-                cx, cy + 0.2, cz, 1, SPREAD_XZ, 0.20, SPREAD_XZ, 0.0);
+            tint(level, rxz(random, cx), cy + random.nextDouble() * TINT_LIFT, rxz(random, cz));
         }
     }
 
@@ -124,16 +123,15 @@ public class ToxicEffect {
 
     private static ParticleOptions miasmaDust() {
         if (MIASMA_DUST == null) {
-            MIASMA_DUST = new DustColorTransitionOptions(MIASMA_FROM, MIASMA_TO, MIASMA_SCALE);
+            MIASMA_DUST = new DustColorTransitionOptions(
+                Vec3.fromRGB24(MIASMA_FROM).toVector3f(), Vec3.fromRGB24(MIASMA_TO).toVector3f(), MIASMA_SCALE);
         }
         return MIASMA_DUST;
     }
 
-    private static ParticleOptions miasmaTint() {
-        if (MIASMA_TINT == null) {
-            MIASMA_TINT = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, TINT_COLOR);
-        }
-        return MIASMA_TINT;
+    private static void tint(ServerLevel level, double x, double y, double z) {
+        Vec3 color = Vec3.fromRGB24(TINT_COLOR);
+        level.sendParticles(ParticleTypes.ENTITY_EFFECT, x, y, z, 0, color.x, color.y, color.z, 1.0);
     }
 
 }

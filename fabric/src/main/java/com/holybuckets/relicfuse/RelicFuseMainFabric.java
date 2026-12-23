@@ -1,7 +1,6 @@
 package com.holybuckets.relicfuse;
 
-import net.blay09.mods.balm.Balm;
-import net.blay09.mods.balm.fabric.platform.runtime.FabricLoadContext;
+import net.blay09.mods.balm.api.Balm;
 import net.fabricmc.api.ModInitializer;
 
 //YOU NEED TO UPDATE NAME OF MAIN CLASS IN fabric.mod.json
@@ -10,6 +9,6 @@ public class RelicFuseMainFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        Balm.initializeMod(Constants.MOD_ID, FabricLoadContext.INSTANCE, CommonClass::init);
+        Balm.initialize(Constants.MOD_ID, CommonClass::init);
     }
 }

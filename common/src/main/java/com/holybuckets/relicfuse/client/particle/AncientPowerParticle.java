@@ -6,7 +6,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.RandomSource;
 
 /**
  * SimpleAnimatedParticle walks the sprite set in its own tick, which is what SuspendedTownParticle
@@ -44,7 +43,7 @@ public class AncientPowerParticle extends SimpleAnimatedParticle {
         @Override
         public Particle createParticle(SimpleParticleType options, ClientLevel level,
                                        double x, double y, double z,
-                                       double dx, double dy, double dz, RandomSource random) {
+                                       double dx, double dy, double dz) {
             return new AncientPowerParticle(level, x, y, z, dx, dy, dz, sprites);
         }
     }
